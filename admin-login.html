@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Admin login | Camping.lk</title>
+		<meta name="description" content="Admin sign-in page for Camping.lk." />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap"
+			rel="stylesheet"
+		/>
+		<link rel="stylesheet" href="styles.css" />
+	</head>
+	<body class="admin-page">
+		<header class="admin-topbar">
+			<div class="container admin-topbar-inner">
+				<a class="brand" href="index.html" aria-label="Camping.lk home">
+					<div class="brand-mark">C</div>
+					<div>
+						<strong>Camping.lk</strong>
+						<span>Admin portal</span>
+					</div>
+				</a>
+				<a class="admin-back-link" href="index.html">Back to website</a>
+			</div>
+		</header>
+
+		<main class="admin-login-layout">
+			<section class="admin-login-intro">
+				<span class="eyebrow">Admin portal</span>
+				<h1>Welcome back.</h1>
+				<p>Manage gear enquiries and keep your camping shop running smoothly.</p>
+				<div class="admin-login-note">
+					<strong>Preview only</strong>
+					<span>Connect a secure server-side sign-in before using this page with real admin accounts.</span>
+				</div>
+			</section>
+
+			<section class="admin-login-card" aria-labelledby="login-title">
+				<div class="admin-card-icon" aria-hidden="true">C</div>
+				<span class="eyebrow">Administrator access</span>
+				<h2 id="login-title">Sign in to your account</h2>
+				<p class="admin-muted">Enter your admin email and password to continue.</p>
+
+				<form class="admin-login-form" id="admin-login-form">
+					<label for="admin-email">
+						Email address
+						<input
+							id="admin-email"
+							name="email"
+							type="email"
+							autocomplete="username"
+							placeholder="admin@example.com"
+							required
+						/>
+					</label>
+					<label for="admin-password">
+						Password
+						<input
+							id="admin-password"
+							name="password"
+							type="password"
+							autocomplete="current-password"
+							placeholder="Enter your password"
+							required
+						/>
+					</label>
+					<button class="button primary admin-submit" type="submit">Sign in</button>
+					<p class="admin-form-message" id="admin-login-message" role="status" aria-live="polite"></p>
+				</form>
+
+				<a class="admin-text-link" href="index.html">Return to Camping.lk</a>
+			</section>
+		</main>
+
+		<footer class="admin-footer">
+			<div class="container footer-inner">
+				<span>© <span id="year"></span> Camping.lk</span>
+				<span>Admin portal preview</span>
+			</div>
+		</footer>
+
+		<script src="main.js"></script>
+		<script src="admin.js"></script>
+	</body>
+</html>

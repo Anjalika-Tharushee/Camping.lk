@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Admin dashboard | Camping.lk</title>
+		<meta name="description" content="Camping.lk admin dashboard preview." />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap"
+			rel="stylesheet"
+		/>
+		<link rel="stylesheet" href="styles.css" />
+	</head>
+	<body class="admin-page">
+		<div class="admin-dashboard">
+			<aside class="admin-sidebar">
+				<a class="brand" href="index.html" aria-label="Camping.lk home">
+					<div class="brand-mark">C</div>
+					<div>
+						<strong>Camping.lk</strong>
+						<span>Admin workspace</span>
+					</div>
+				</a>
+
+				<div class="admin-sidebar-label">Workspace</div>
+				<nav class="admin-nav" aria-label="Admin navigation">
+					<a class="is-active" href="#overview" aria-current="page"><span aria-hidden="true">▦</span> Overview</a>
+					<a href="#enquiries"><span aria-hidden="true">▤</span> Enquiries <span class="admin-nav-count">4</span></a>
+					<a href="categories.html"><span aria-hidden="true">◇</span> Products</a>
+					<a href="index.html#offers"><span aria-hidden="true">↗</span> Rent or buy</a>
+				</nav>
+
+				<div class="admin-sidebar-bottom">
+					<div class="admin-profile">
+						<div class="admin-avatar" aria-hidden="true">A</div>
+						<div><strong>Admin account</strong><span>Preview mode</span></div>
+					</div>
+					<a class="admin-signout" href="admin-login.html">Sign out</a>
+				</div>
+			</aside>
+
+			<main class="admin-main" id="overview">
+				<header class="admin-dashboard-header">
+					<div>
+						<span class="eyebrow">Workspace overview</span>
+						<h1>Dashboard</h1>
+						<p class="admin-muted">A quick look at your store activity.</p>
+					</div>
+					<a class="button primary" href="index.html#contact">View website</a>
+				</header>
+
+				<div class="admin-preview-alert" role="note">
+					<strong>Preview data</strong>
+					<span>This dashboard is a visual prototype. It is not connected to live bookings or protected by sign-in yet.</span>
+				</div>
+
+				<section class="admin-stats" aria-label="Store summary">
+					<article class="admin-stat-card">
+						<div class="admin-stat-heading"><span>Total enquiries</span><span class="admin-stat-icon" aria-hidden="true">↗</span></div>
+						<strong>28</strong>
+						<small>Sample total</small>
+					</article>
+					<article class="admin-stat-card">
+						<div class="admin-stat-heading"><span>Pending requests</span><span class="admin-stat-icon" aria-hidden="true">◷</span></div>
+						<strong>4</strong>
+						<small>Sample requests to review</small>
+					</article>
+					<article class="admin-stat-card">
+						<div class="admin-stat-heading"><span>Listed gear</span><span class="admin-stat-icon" aria-hidden="true">◇</span></div>
+						<strong>9</strong>
+						<small>Items shown on the website</small>
+					</article>
+					<article class="admin-stat-card">
+						<div class="admin-stat-heading"><span>Confirmed bookings</span><span class="admin-stat-icon" aria-hidden="true">✓</span></div>
+						<strong>12</strong>
+						<small>Sample total</small>
+					</article>
+				</section>
+
+				<section class="admin-panel" id="enquiries" aria-labelledby="enquiries-title">
+					<div class="admin-panel-header">
+						<div>
+							<span class="eyebrow">Customer requests</span>
+							<h2 id="enquiries-title">Recent enquiries</h2>
+						</div>
+						<a class="admin-text-link" href="index.html#contact">Open contact page</a>
+					</div>
+					<div class="admin-table-wrap">
+						<table class="admin-table">
+							<thead>
+								<tr>
+									<th scope="col">Customer</th>
+									<th scope="col">Gear requested</th>
+									<th scope="col">Request type</th>
+									<th scope="col">Status</th>
+									<th scope="col">Date</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr>
+									<td><strong>Kasun Perera</strong><span>kasun@example.com</span></td>
+									<td>Family tent</td>
+									<td>Rental</td>
+									<td><span class="admin-status status-pending">Pending</span></td>
+									<td>Today</td>
+								</tr>
+								<tr>
+									<td><strong>Nimali Silva</strong><span>nimali@example.com</span></td>
+									<td>Cooking set</td>
+									<td>Rental</td>
+									<td><span class="admin-status status-confirmed">Confirmed</span></td>
+									<td>Yesterday</td>
+								</tr>
+								<tr>
+									<td><strong>Ravindu Fernando</strong><span>ravindu@example.com</span></td>
+									<td>Camping chairs</td>
+									<td>Purchase</td>
+									<td><span class="admin-status status-pending">Pending</span></td>
+									<td>Dec 06</td>
+								</tr>
+								<tr>
+									<td><strong>Amaya Jayasuriya</strong><span>amaya@example.com</span></td>
+									<td>Lantern and gas stove</td>
+									<td>Rental</td>
+									<td><span class="admin-status status-complete">Completed</span></td>
+									<td>Dec 04</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</section>
+
+				<footer class="admin-dashboard-footer">Camping.lk admin dashboard · Preview only</footer>
+			</main>
+		</div>
+		<script src="main.js"></script>
+	</body>
+</html>
