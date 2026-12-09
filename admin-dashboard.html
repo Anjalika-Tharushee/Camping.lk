@@ -4,7 +4,7 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>Admin dashboard | Camping.lk</title>
-		<meta name="description" content="Camping.lk admin dashboard preview." />
+		<meta name="description" content="Manage Camping.lk orders, rentals, payments, products, and customers." />
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link
@@ -27,17 +27,18 @@
 				<div class="admin-sidebar-label">Workspace</div>
 				<nav class="admin-nav" aria-label="Admin navigation">
 					<a class="is-active" href="#overview" aria-current="page"><span aria-hidden="true">▦</span> Overview</a>
-					<a href="#enquiries"><span aria-hidden="true">▤</span> Enquiries <span class="admin-nav-count">4</span></a>
-					<a href="categories.html"><span aria-hidden="true">◇</span> Products</a>
-					<a href="index.html#offers"><span aria-hidden="true">↗</span> Rent or buy</a>
+					<a href="#orders"><span aria-hidden="true">▤</span> Orders</a>
+					<a href="#rentals"><span aria-hidden="true">⌂</span> Rentals</a>
+					<a href="#payments"><span aria-hidden="true">◇</span> Payments</a>
+					<a href="#products"><span aria-hidden="true">▣</span> Products</a>
+					<a href="#customers"><span aria-hidden="true">♙</span> Customers</a>
 				</nav>
 
 				<div class="admin-sidebar-bottom">
 					<div class="admin-profile">
 						<div class="admin-avatar" aria-hidden="true">A</div>
-						<div><strong>Admin account</strong><span>Preview mode</span></div>
+						<div><strong>Admin account</strong><span>Server authenticated</span></div>
 					</div>
-					<a class="admin-signout" href="admin-login.html">Sign out</a>
 				</div>
 			</aside>
 
@@ -45,96 +46,176 @@
 				<header class="admin-dashboard-header">
 					<div>
 						<span class="eyebrow">Workspace overview</span>
-						<h1>Dashboard</h1>
-						<p class="admin-muted">A quick look at your store activity.</p>
+						<h1>Store dashboard</h1>
+						<p class="admin-muted">Orders, rentals, payments, gear, and customer records.</p>
 					</div>
-					<a class="button primary" href="index.html#contact">View website</a>
+					<div class="admin-dashboard-actions">
+						<button class="button" type="button" id="dashboard-refresh">Refresh data</button>
+						<a class="button primary" href="index.html#contact">View website</a>
+						<form action="/api/admin/logout" method="post">
+							<button class="button admin-signout" type="submit">Sign out</button>
+						</form>
+					</div>
 				</header>
 
-				<div class="admin-preview-alert" role="note">
-					<strong>Preview data</strong>
-					<span>This dashboard is a visual prototype. It is not connected to live bookings or protected by sign-in yet.</span>
+				<div class="admin-preview-alert" id="dashboard-data-state" role="status" aria-live="polite">
+					<strong id="dashboard-data-title">Loading database data</strong>
+					<span id="dashboard-data-message">Connecting to the Camping.lk MySQL database…</span>
 				</div>
 
 				<section class="admin-stats" aria-label="Store summary">
 					<article class="admin-stat-card">
-						<div class="admin-stat-heading"><span>Total enquiries</span><span class="admin-stat-icon" aria-hidden="true">↗</span></div>
-						<strong>28</strong>
-						<small>Sample total</small>
+						<div class="admin-stat-heading"><span>Orders</span><span class="admin-stat-icon" aria-hidden="true">↗</span></div>
+						<strong id="stat-order-count">—</strong>
+						<small>All recorded orders</small>
 					</article>
 					<article class="admin-stat-card">
-						<div class="admin-stat-heading"><span>Pending requests</span><span class="admin-stat-icon" aria-hidden="true">◷</span></div>
-						<strong>4</strong>
-						<small>Sample requests to review</small>
+						<div class="admin-stat-heading"><span>Pending orders</span><span class="admin-stat-icon" aria-hidden="true">◷</span></div>
+						<strong id="stat-pending-orders">—</strong>
+						<small>Awaiting confirmation</small>
 					</article>
 					<article class="admin-stat-card">
-						<div class="admin-stat-heading"><span>Listed gear</span><span class="admin-stat-icon" aria-hidden="true">◇</span></div>
-						<strong>9</strong>
-						<small>Items shown on the website</small>
+						<div class="admin-stat-heading"><span>Active rentals</span><span class="admin-stat-icon" aria-hidden="true">⌂</span></div>
+						<strong id="stat-active-rentals">—</strong>
+						<small>Booked or picked up</small>
 					</article>
 					<article class="admin-stat-card">
-						<div class="admin-stat-heading"><span>Confirmed bookings</span><span class="admin-stat-icon" aria-hidden="true">✓</span></div>
-						<strong>12</strong>
-						<small>Sample total</small>
+						<div class="admin-stat-heading"><span>Paid revenue</span><span class="admin-stat-icon" aria-hidden="true">LKR</span></div>
+						<strong id="stat-paid-revenue">—</strong>
+						<small>Payments marked paid</small>
 					</article>
 				</section>
 
-				<section class="admin-panel" id="enquiries" aria-labelledby="enquiries-title">
+				<section class="admin-panel" id="orders" aria-labelledby="orders-title">
 					<div class="admin-panel-header">
 						<div>
-							<span class="eyebrow">Customer requests</span>
-							<h2 id="enquiries-title">Recent enquiries</h2>
+							<span class="eyebrow">Sales</span>
+							<h2 id="orders-title">Orders</h2>
 						</div>
-						<a class="admin-text-link" href="index.html#contact">Open contact page</a>
+						<span class="admin-table-caption">Latest 100</span>
+					</div>
+					<div class="admin-table-wrap">
+						<table class="admin-table">
+							<thead>
+								<tr>
+									<th scope="col">Order</th>
+									<th scope="col">Customer</th>
+									<th scope="col">Items and unit prices</th>
+									<th scope="col">Total</th>
+									<th scope="col">Status</th>
+								</tr>
+							</thead>
+							<tbody id="orders-table-body"></tbody>
+						</table>
+					</div>
+				</section>
+
+				<section class="admin-panel" id="rentals" aria-labelledby="rentals-title">
+					<div class="admin-panel-header">
+						<div>
+							<span class="eyebrow">Bookings</span>
+							<h2 id="rentals-title">Rentals</h2>
+						</div>
+						<span class="admin-table-caption">Latest 100</span>
+					</div>
+					<div class="admin-table-wrap">
+						<table class="admin-table">
+							<thead>
+								<tr>
+									<th scope="col">Rental</th>
+									<th scope="col">Customer</th>
+									<th scope="col">Gear</th>
+									<th scope="col">Start</th>
+									<th scope="col">End</th>
+									<th scope="col">Days</th>
+									<th scope="col">Total</th>
+									<th scope="col">Status</th>
+								</tr>
+							</thead>
+							<tbody id="rentals-table-body"></tbody>
+						</table>
+					</div>
+				</section>
+
+				<section class="admin-panel" id="payments" aria-labelledby="payments-title">
+					<div class="admin-panel-header">
+						<div>
+							<span class="eyebrow">Transactions</span>
+							<h2 id="payments-title">Payments</h2>
+						</div>
+						<span class="admin-table-caption">Latest 100</span>
+					</div>
+					<div class="admin-table-wrap">
+						<table class="admin-table">
+							<thead>
+								<tr>
+									<th scope="col">Payment</th>
+									<th scope="col">Customer</th>
+									<th scope="col">Order / rental</th>
+									<th scope="col">Amount</th>
+									<th scope="col">Method</th>
+									<th scope="col">Status</th>
+									<th scope="col">Date</th>
+								</tr>
+							</thead>
+							<tbody id="payments-table-body"></tbody>
+						</table>
+					</div>
+				</section>
+
+				<section class="admin-panel" id="products" aria-labelledby="products-title">
+					<div class="admin-panel-header">
+						<div>
+							<span class="eyebrow">Inventory</span>
+							<h2 id="products-title">Products</h2>
+						</div>
+						<span class="admin-table-caption">Latest 100</span>
+					</div>
+					<div class="admin-table-wrap">
+						<table class="admin-table">
+							<thead>
+								<tr>
+									<th scope="col">Product</th>
+									<th scope="col">Category</th>
+									<th scope="col">Selling price</th>
+									<th scope="col">Rental price</th>
+									<th scope="col">Stock</th>
+									<th scope="col">Availability</th>
+								</tr>
+							</thead>
+							<tbody id="products-table-body"></tbody>
+						</table>
+					</div>
+				</section>
+
+				<section class="admin-panel" id="customers" aria-labelledby="customers-title">
+					<div class="admin-panel-header">
+						<div>
+							<span class="eyebrow">Customer directory</span>
+							<h2 id="customers-title">Customers</h2>
+						</div>
+						<span class="admin-table-caption">Latest 100</span>
 					</div>
 					<div class="admin-table-wrap">
 						<table class="admin-table">
 							<thead>
 								<tr>
 									<th scope="col">Customer</th>
-									<th scope="col">Gear requested</th>
-									<th scope="col">Request type</th>
-									<th scope="col">Status</th>
-									<th scope="col">Date</th>
+									<th scope="col">Email</th>
+									<th scope="col">Phone</th>
+									<th scope="col">Address</th>
+									<th scope="col">Joined</th>
 								</tr>
 							</thead>
-							<tbody>
-								<tr>
-									<td><strong>Kasun Perera</strong><span>kasun@example.com</span></td>
-									<td>Family tent</td>
-									<td>Rental</td>
-									<td><span class="admin-status status-pending">Pending</span></td>
-									<td>Today</td>
-								</tr>
-								<tr>
-									<td><strong>Nimali Silva</strong><span>nimali@example.com</span></td>
-									<td>Cooking set</td>
-									<td>Rental</td>
-									<td><span class="admin-status status-confirmed">Confirmed</span></td>
-									<td>Yesterday</td>
-								</tr>
-								<tr>
-									<td><strong>Ravindu Fernando</strong><span>ravindu@example.com</span></td>
-									<td>Camping chairs</td>
-									<td>Purchase</td>
-									<td><span class="admin-status status-pending">Pending</span></td>
-									<td>Dec 06</td>
-								</tr>
-								<tr>
-									<td><strong>Amaya Jayasuriya</strong><span>amaya@example.com</span></td>
-									<td>Lantern and gas stove</td>
-									<td>Rental</td>
-									<td><span class="admin-status status-complete">Completed</span></td>
-									<td>Dec 04</td>
-								</tr>
-							</tbody>
+							<tbody id="customers-table-body"></tbody>
 						</table>
 					</div>
 				</section>
 
-				<footer class="admin-dashboard-footer">Camping.lk admin dashboard · Preview only</footer>
+				<footer class="admin-dashboard-footer">Camping.lk admin dashboard · Connected to MySQL</footer>
 			</main>
 		</div>
 		<script src="main.js"></script>
+		<script src="admin-dashboard.js"></script>
 	</body>
 </html>

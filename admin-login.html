@@ -33,8 +33,8 @@
 				<h1>Welcome back.</h1>
 				<p>Manage gear enquiries and keep your camping shop running smoothly.</p>
 				<div class="admin-login-note">
-					<strong>Preview only</strong>
-					<span>Connect a secure server-side sign-in before using this page with real admin accounts.</span>
+					<strong>Server-protected access</strong>
+					<span>Admin credentials are validated by the Node server and configured privately through environment variables.</span>
 				</div>
 			</section>
 
@@ -42,7 +42,7 @@
 				<div class="admin-card-icon" aria-hidden="true">C</div>
 				<span class="eyebrow">Administrator access</span>
 				<h2 id="login-title">Sign in to your account</h2>
-				<p class="admin-muted">Enter your admin email and password to continue.</p>
+				<p class="admin-muted" id="admin-login-intro">Enter your admin email and password to continue.</p>
 
 				<form class="admin-login-form" id="admin-login-form">
 					<label for="admin-email">
@@ -71,6 +71,21 @@
 					<p class="admin-form-message" id="admin-login-message" role="status" aria-live="polite"></p>
 				</form>
 
+				<p class="admin-auth-switch" id="admin-login-switch">
+					Need an admin account?
+					<button type="button" id="show-admin-register" aria-controls="admin-register-panel">Register</button>
+				</p>
+
+				<p class="admin-auth-switch" id="admin-register-switch" hidden>
+					Back to sign-in?
+					<button type="button" id="show-admin-login" aria-controls="admin-login-form">Sign in</button>
+				</p>
+
+				<div class="admin-login-note admin-registration-note" id="admin-register-panel" hidden>
+					<strong>Admin accounts are owner-managed</strong>
+					<span>Public registration is disabled. Ask the site owner to configure an authorized email and a strong password in the server environment.</span>
+				</div>
+
 				<a class="admin-text-link" href="index.html">Return to Camping.lk</a>
 			</section>
 		</main>
@@ -78,7 +93,7 @@
 		<footer class="admin-footer">
 			<div class="container footer-inner">
 				<span>© <span id="year"></span> Camping.lk</span>
-				<span>Admin portal preview</span>
+				<span>Admin sign-in</span>
 			</div>
 		</footer>
 

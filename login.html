@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Welcome | Camping.lk</title>
+		<meta name="description" content="Sign in to explore camping gear and plan your next outdoor adventure." />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap"
+			rel="stylesheet"
+		/>
+		<link rel="stylesheet" href="styles.css" />
+	</head>
+	<body class="member-login-page">
+		<header class="member-login-header">
+			<a class="brand" href="login.html" aria-label="Camping.lk">
+				<div class="brand-mark">C</div>
+				<div>
+					<strong>Camping.lk</strong>
+					<span>Camping items to rent or buy</span>
+				</div>
+			</a>
+			<div class="login-header-actions">
+				<span class="login-header-note"><span aria-hidden="true">✦</span> Your next escape starts here</span>
+				<a class="admin-entry-link" href="admin-login.html">Admin login <span aria-hidden="true">↗</span></a>
+			</div>
+		</header>
+
+		<main class="member-login-layout">
+			<section class="login-showcase" aria-label="Camping under the stars">
+				<div class="showcase-content">
+					<span class="showcase-kicker"><span aria-hidden="true">✦</span> FIND YOUR OUTSIDE</span>
+					<h1>The best stories happen out there.</h1>
+					<p>Pack light. Breathe deep. We’ll help you find the gear for your next great escape.</p>
+				</div>
+				<div class="showcase-bottom">
+					<div class="showcase-stamp" aria-hidden="true">GO<br />WILD</div>
+					<div class="showcase-caption">
+						<strong>Make room for wonder.</strong>
+						<span>Gear up for weekends worth remembering.</span>
+					</div>
+					<span class="showcase-stars" aria-hidden="true">✦ &nbsp; ✧ &nbsp; ✦</span>
+				</div>
+			</section>
+
+			<section class="member-login-card" aria-labelledby="member-login-title">
+				<div class="login-card-topline">
+					<span class="login-sun-icon" aria-hidden="true">☼</span>
+					<span>WELCOME, ADVENTURER</span>
+				</div>
+				<h2 id="member-login-title">Let’s get you out there.</h2>
+				<p class="member-login-intro">Sign in to explore the gear and plan your next escape.</p>
+
+				<form class="member-login-form" id="member-login-form">
+					<label for="member-email">
+						Email address
+						<input
+							id="member-email"
+							name="email"
+							type="email"
+							autocomplete="username"
+							placeholder="you@example.com"
+							required
+						/>
+					</label>
+					<label for="member-password">
+						Password
+						<input
+							id="member-password"
+							name="password"
+							type="password"
+							autocomplete="current-password"
+							placeholder="Enter your password"
+							required
+						/>
+					</label>
+					<button class="button primary member-login-submit" type="submit">
+						<span>Continue to the outdoors</span><span aria-hidden="true">↗</span>
+					</button>
+					<p class="member-login-message" id="member-login-message" role="status" aria-live="polite"></p>
+				</form>
+
+				<p class="member-auth-switch" id="login-switch">
+					New to Camping.lk?
+					<button type="button" id="show-register" aria-controls="member-register-form">Register</button>
+				</p>
+
+				<form class="member-login-form" id="member-register-form" hidden>
+					<label for="member-name">
+						Your name
+						<input
+							id="member-name"
+							name="name"
+							type="text"
+							autocomplete="name"
+							placeholder="Your name"
+							required
+						/>
+					</label>
+					<label for="register-email">
+						Email address
+						<input
+							id="register-email"
+							name="email"
+							type="email"
+							autocomplete="email"
+							placeholder="you@example.com"
+							required
+						/>
+					</label>
+					<label for="register-password">
+						Create a password
+						<input
+							id="register-password"
+							name="password"
+							type="password"
+							autocomplete="new-password"
+							minlength="8"
+							placeholder="At least 8 characters"
+							required
+						/>
+					</label>
+					<label for="register-password-confirm">
+						Confirm password
+						<input
+							id="register-password-confirm"
+							name="password-confirm"
+							type="password"
+							autocomplete="new-password"
+							placeholder="Enter your password again"
+							required
+						/>
+					</label>
+					<button class="button primary member-login-submit" type="submit">
+						<span>Create your account</span><span aria-hidden="true">↗</span>
+					</button>
+					<p class="member-login-message" id="member-register-message" role="status" aria-live="polite"></p>
+				</form>
+
+				<p class="member-auth-switch" id="register-switch" hidden>
+					Already have an account?
+					<button type="button" id="show-login" aria-controls="member-login-form">Sign in</button>
+				</p>
+
+				<p class="member-login-preview">
+					<strong>Demo account:</strong> sign-in accepts any valid email and password. Registration does not
+					save an account; connect secure server-side authentication before using real accounts.
+				</p>
+			</section>
+		</main>
+
+		<footer class="member-login-footer">
+			<span>© <span id="year"></span> Camping.lk</span>
+			<span>Take only memories. Leave only footprints.</span>
+		</footer>
+
+		<script src="main.js"></script>
+	</body>
+</html>
