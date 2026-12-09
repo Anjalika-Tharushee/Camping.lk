@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Camping.lk | Cart</title>
+		<meta name="description" content="Review your selected camping gear to rent or buy from Camping.lk." />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap"
+			rel="stylesheet"
+		/>
+		<link rel="stylesheet" href="styles.css" />
+		<link rel="stylesheet" href="cart-order.css" />
+	</head>
+	<body>
+		<header class="site-header">
+			<div class="container header-inner">
+				<a class="brand" href="index.html" aria-label="Camping.lk home">
+					<div class="brand-mark">C</div>
+					<div>
+						<strong>Camping.lk</strong>
+						<span>Camping items to rent or buy</span>
+					</div>
+				</a>
+
+				<nav class="nav" aria-label="Primary">
+					<a href="index.html">Home</a>
+					<a href="categories.html">Categories</a>
+					<a href="rent-or-buy.html">Rent or buy</a>
+					<a href="how-it-works.html">How it works</a>
+					<a href="contact.html">Contact</a>
+					<a href="cart.html" aria-current="page">Cart</a>
+					<a href="order.html">Orders</a>
+				</nav>
+
+				<a class="cta-link" href="order.html">Checkout</a>
+			</div>
+		</header>
+
+		<main>
+			<section class="page-hero">
+				<div class="container">
+					<span class="eyebrow">Your gear bag</span>
+					<h1>Shopping Cart</h1>
+					<p>Switch each item between Rent (per day) or Buy, adjust quantities, and proceed to place your order.</p>
+				</div>
+			</section>
+
+			<section class="container checkout-layout">
+				<div class="panel-card">
+					<div class="panel-card-head">
+						<h2>Selected Items</h2>
+						<button type="button" class="remove-btn" id="clear-cart-btn">Clear cart</button>
+					</div>
+
+					<div id="cart-items-container" class="cart-list"></div>
+				</div>
+
+				<aside class="panel-card summary-card" aria-label="Order summary">
+					<div class="panel-card-head">
+						<h2>Summary</h2>
+					</div>
+
+					<div class="summary-rows">
+						<div class="summary-row">
+							<span>Items</span>
+							<span id="summary-item-count">0</span>
+						</div>
+						<div class="summary-row">
+							<span>Rental items</span>
+							<span id="summary-rent-subtotal">LKR 0</span>
+						</div>
+						<div class="summary-row">
+							<span>Purchase items</span>
+							<span id="summary-buy-subtotal">LKR 0</span>
+						</div>
+						<div class="summary-row total">
+							<span>Estimated Total</span>
+							<span id="summary-total">LKR 0</span>
+						</div>
+					</div>
+
+					<div class="summary-actions">
+						<a href="order.html" class="btn btn-primary" id="proceed-checkout-btn">Proceed to Order</a>
+						<a href="categories.html" class="btn btn-outline">Continue Browsing</a>
+					</div>
+				</aside>
+			</section>
+		</main>
+
+		<footer>
+			<div class="container footer-inner">
+				<div>
+					<strong style="display:block; color: var(--text); margin-bottom: 4px;">Camping.lk</strong>
+					<span>Items for better camping weekends.</span>
+				</div>
+				<div>© <span id="year"></span> Camping.lk. All rights reserved.</div>
+			</div>
+		</footer>
+
+		<script src="main.js"></script>
+	</body>
+</html>

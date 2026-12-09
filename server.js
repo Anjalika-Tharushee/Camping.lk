@@ -6,6 +6,7 @@ const http = require("node:http");
 const path = require("node:path");
 const { promisify } = require("node:util");
 const mysql = require("mysql2/promise");
+const { ensureSchemaAndSeed } = require("./db-setup");
 
 try {
 	process.loadEnvFile(".env");
@@ -36,6 +37,7 @@ const loginAttempts = new Map();
 const sessionCookieName = "camping_admin_session";
 const passwordSalt = crypto.randomBytes(16);
 let databasePool;
+let databaseReadyPromise = null;
 
 if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535) {
 	throw new Error("PORT must be an integer between 1 and 65535.");
@@ -72,6 +74,23 @@ function getDatabasePool() {
 	}
 
 	return databasePool;
+}
+
+async function getReadyDatabasePool() {
+	const pool = getDatabasePool();
+	if (!pool) {
+		return null;
+	}
+
+	if (!databaseReadyPromise) {
+		databaseReadyPromise = ensureSchemaAndSeed(pool).catch((error) => {
+			databaseReadyPromise = null;
+			throw error;
+		});
+	}
+
+	await databaseReadyPromise;
+	return pool;
 }
 
 const contentTypes = {
@@ -312,11 +331,11 @@ async function loadAdminDashboardData(pool) {
 				COALESCE(
 					GROUP_CONCAT(
 						CONCAT(
-							COALESCE(p.product_name, 'Product'),
-							' × ',
+							CAST(COALESCE(p.product_name, 'Product') AS CHAR CHARACTER SET utf8mb4),
+							' x ',
 							COALESCE(oi.quantity, 0),
 							' @ LKR ',
-							COALESCE(FORMAT(oi.price, 2), '0.00')
+							CAST(COALESCE(FORMAT(oi.price, 2), '0.00') AS CHAR CHARACTER SET utf8mb4)
 						)
 						ORDER BY oi.order_item_id SEPARATOR '; '
 					),
@@ -448,6 +467,147 @@ async function serveStaticFile(request, response, pathname) {
 	response.end(request.method === "HEAD" ? undefined : file);
 }
 
+async function handleCreateOrder(request, response) {
+	if (!isSameOrigin(request)) {
+		sendJson(response, 403, { error: "Request origin was not accepted." });
+		return;
+	}
+
+	const pool = await getReadyDatabasePool();
+	if (!pool) {
+		sendJson(response, 503, {
+			error: "Database is not configured. Set CAMPING_DB_HOST, CAMPING_DB_USER, and CAMPING_DB_NAME in .env.",
+		});
+		return;
+	}
+
+	const body = await readJsonBody(request);
+	const payload = body && typeof body === "object" && !Array.isArray(body) ? body : {};
+	const fullName = typeof payload.customerName === "string" ? payload.customerName.trim() : "";
+	const email = typeof payload.email === "string" ? payload.email.trim().toLowerCase() : "";
+	const phone = typeof payload.phone === "string" ? payload.phone.trim() : "";
+	const address = typeof payload.address === "string" ? payload.address.trim() : "";
+	const paymentMethod = typeof payload.paymentMethod === "string" ? payload.paymentMethod.trim().slice(0, 50) : "Cash";
+	const preferredDate =
+		typeof payload.preferredDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(payload.preferredDate)
+			? payload.preferredDate
+			: new Date().toISOString().split("T")[0];
+	const items = Array.isArray(payload.items) ? payload.items : [];
+
+	if (!fullName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !phone || !address || items.length === 0) {
+		sendJson(response, 400, { error: "Please provide customer details and at least one item." });
+		return;
+	}
+
+	const nameParts = fullName.split(/\s+/);
+	const firstName = nameParts[0].slice(0, 50);
+	const lastName = nameParts.slice(1).join(" ").slice(0, 50);
+
+	const connection = await pool.getConnection();
+	try {
+		await connection.beginTransaction();
+
+		const [existingUsers] = await connection.query("SELECT user_id FROM users WHERE email = ? LIMIT 1", [email]);
+		let userId;
+		if (existingUsers.length > 0) {
+			userId = existingUsers[0].user_id;
+			await connection.query(
+				"UPDATE users SET first_name = ?, last_name = ?, phone = ?, address = ? WHERE user_id = ?",
+				[firstName, lastName, phone.slice(0, 20), address, userId],
+			);
+		} else {
+			const [userResult] = await connection.query(
+				"INSERT INTO users (first_name, last_name, email, phone, address) VALUES (?, ?, ?, ?, ?)",
+				[firstName, lastName, email.slice(0, 100), phone.slice(0, 20), address],
+			);
+			userId = userResult.insertId;
+		}
+
+		const [productRows] = await connection.query(
+			"SELECT product_id, product_name, selling_price, rental_price FROM products",
+		);
+		const productsByName = new Map(
+			productRows.map((row) => [String(row.product_name || "").toLowerCase(), row]),
+		);
+
+		const buyItems = [];
+		const rentItems = [];
+
+		for (const item of items) {
+			const itemName = typeof item.name === "string" ? item.name.trim() : "";
+			const matched = productsByName.get(itemName.toLowerCase());
+			if (!matched) {
+				const error = new Error(`Unknown product: ${itemName || "item"}.`);
+				error.statusCode = 400;
+				throw error;
+			}
+			const qty = Math.max(1, Math.min(100, Number.parseInt(item.qty, 10) || 1));
+			if (item.mode === "buy") {
+				buyItems.push({ product: matched, qty, unitPrice: Number(matched.selling_price) || 0 });
+			} else {
+				const days = Math.max(1, Math.min(60, Number.parseInt(item.days, 10) || 1));
+				rentItems.push({ product: matched, qty, days, unitPrice: Number(matched.rental_price) || 0 });
+			}
+		}
+
+		let createdOrderId = null;
+		let totalAmount = 0;
+
+		if (buyItems.length > 0) {
+			const buyTotal = buyItems.reduce((sum, entry) => sum + entry.unitPrice * entry.qty, 0);
+			totalAmount += buyTotal;
+			const [orderResult] = await connection.query(
+				"INSERT INTO orders (user_id, total_amount, status) VALUES (?, ?, 'Pending')",
+				[userId, buyTotal],
+			);
+			createdOrderId = orderResult.insertId;
+
+			for (const entry of buyItems) {
+				await connection.query(
+					"INSERT INTO order_items (order_id, product_id, quantity, price) VALUES (?, ?, ?, ?)",
+					[createdOrderId, entry.product.product_id, entry.qty, entry.unitPrice],
+				);
+			}
+
+			await connection.query(
+				"INSERT INTO payments (order_id, amount, payment_method, payment_status) VALUES (?, ?, ?, 'Pending')",
+				[createdOrderId, buyTotal, paymentMethod],
+			);
+		}
+
+		const createdRentalIds = [];
+		for (const entry of rentItems) {
+			const rentalTotal = entry.unitPrice * entry.qty * entry.days;
+			totalAmount += rentalTotal;
+			const [rentalResult] = await connection.query(
+				`INSERT INTO rentals (user_id, product_id, start_date, end_date, total_days, total_price, status)
+				 VALUES (?, ?, ?, DATE_ADD(?, INTERVAL ? DAY), ?, ?, 'Booked')`,
+				[userId, entry.product.product_id, preferredDate, preferredDate, entry.days, entry.days, rentalTotal],
+			);
+			const rentalId = rentalResult.insertId;
+			createdRentalIds.push(rentalId);
+
+			await connection.query(
+				"INSERT INTO payments (rental_id, amount, payment_method, payment_status) VALUES (?, ?, ?, 'Pending')",
+				[rentalId, rentalTotal, paymentMethod],
+			);
+		}
+
+		await connection.commit();
+		sendJson(response, 201, {
+			orderId: createdOrderId,
+			rentalIds: createdRentalIds,
+			total: totalAmount,
+			status: "Pending",
+		});
+	} catch (error) {
+		await connection.rollback();
+		throw error;
+	} finally {
+		connection.release();
+	}
+}
+
 async function handleRequest(request, response) {
 	setSecurityHeaders(response);
 
@@ -472,7 +632,75 @@ async function handleRequest(request, response) {
 	const pathname = path.posix.normalize(decodedPath);
 
 	if (pathname === "/api/health" && request.method === "GET") {
-		sendJson(response, 200, { status: "ok" });
+		const pool = getDatabasePool();
+		let database = "not_configured";
+		if (pool) {
+			try {
+				await pool.query("SELECT 1");
+				database = "connected";
+			} catch {
+				database = "unreachable";
+			}
+		}
+		sendJson(response, 200, { status: "ok", database });
+		return;
+	}
+
+	if (pathname === "/api/products" && request.method === "GET") {
+		const pool = await getReadyDatabasePool();
+		if (!pool) {
+			sendJson(response, 503, { error: "Database is not configured." });
+			return;
+		}
+		const [products] = await pool.query(`
+			SELECT p.product_id AS productId, p.product_name AS productName, c.category_name AS categoryName,
+			       p.description, p.image, p.selling_price AS sellingPrice, p.rental_price AS rentalPrice,
+			       p.stock, p.available
+			FROM products p
+			LEFT JOIN categories c ON c.category_id = p.category_id
+			ORDER BY p.product_id ASC
+		`);
+		sendJson(response, 200, { products });
+		return;
+	}
+
+	if (pathname === "/api/orders" && request.method === "POST") {
+		await handleCreateOrder(request, response);
+		return;
+	}
+
+	if (pathname === "/api/orders" && request.method === "GET") {
+		const email = (requestUrl.searchParams.get("email") || "").trim().toLowerCase();
+		if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+			sendJson(response, 400, { error: "Provide a valid email query parameter." });
+			return;
+		}
+		const pool = await getReadyDatabasePool();
+		if (!pool) {
+			sendJson(response, 503, { error: "Database is not configured." });
+			return;
+		}
+		const [orders] = await pool.query(
+			`SELECT o.order_id AS orderId, o.order_date AS orderDate, o.total_amount AS totalAmount, o.status
+			 FROM orders o
+			 INNER JOIN users u ON u.user_id = o.user_id
+			 WHERE u.email = ?
+			 ORDER BY o.order_date DESC, o.order_id DESC
+			 LIMIT 20`,
+			[email],
+		);
+		const [rentals] = await pool.query(
+			`SELECT r.rental_id AS rentalId, p.product_name AS productName, r.start_date AS startDate,
+			        r.end_date AS endDate, r.total_days AS totalDays, r.total_price AS totalPrice, r.status
+			 FROM rentals r
+			 INNER JOIN users u ON u.user_id = r.user_id
+			 LEFT JOIN products p ON p.product_id = r.product_id
+			 WHERE u.email = ?
+			 ORDER BY r.start_date DESC, r.rental_id DESC
+			 LIMIT 20`,
+			[email],
+		);
+		sendJson(response, 200, { orders, rentals });
 		return;
 	}
 
@@ -493,7 +721,7 @@ async function handleRequest(request, response) {
 			return;
 		}
 
-		const pool = getDatabasePool();
+		const pool = await getReadyDatabasePool().catch(() => getDatabasePool());
 		if (!pool) {
 			sendJson(response, 503, {
 				error: "Database is not configured. Set CAMPING_DB_HOST, CAMPING_DB_USER, and CAMPING_DB_NAME in .env.",

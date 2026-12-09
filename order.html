@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Camping.lk | Order &amp; Checkout</title>
+		<meta name="description" content="Complete your camping gear rental or purchase order with Camping.lk." />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap"
+			rel="stylesheet"
+		/>
+		<link rel="stylesheet" href="styles.css" />
+		<link rel="stylesheet" href="cart-order.css" />
+	</head>
+	<body>
+		<header class="site-header">
+			<div class="container header-inner">
+				<a class="brand" href="index.html" aria-label="Camping.lk home">
+					<div class="brand-mark">C</div>
+					<div>
+						<strong>Camping.lk</strong>
+						<span>Camping items to rent or buy</span>
+					</div>
+				</a>
+
+				<nav class="nav" aria-label="Primary">
+					<a href="index.html">Home</a>
+					<a href="categories.html">Categories</a>
+					<a href="rent-or-buy.html">Rent or buy</a>
+					<a href="how-it-works.html">How it works</a>
+					<a href="contact.html">Contact</a>
+					<a href="cart.html">Cart</a>
+					<a href="order.html" aria-current="page">Orders</a>
+				</nav>
+
+				<a class="cta-link" href="cart.html">Back to cart</a>
+			</div>
+		</header>
+
+		<main>
+			<section class="page-hero">
+				<div class="container">
+					<span class="eyebrow">Checkout</span>
+					<h1>Place Your Order</h1>
+					<p>Enter your contact details and preferred pickup or delivery option to confirm your camping gear order.</p>
+				</div>
+			</section>
+
+			<section class="container checkout-layout">
+				<div>
+					<div id="order-confirmation-box" class="order-confirmation" hidden>
+						<h3>Order Confirmed!</h3>
+						<p id="order-confirmation-text"></p>
+						<a href="categories.html" class="btn btn-outline">Browse More Gear</a>
+					</div>
+
+					<div class="panel-card">
+						<div class="panel-card-head">
+							<h2>Customer &amp; Delivery Details</h2>
+						</div>
+
+						<form id="order-checkout-form" class="order-form">
+							<div class="form-grid-2">
+								<label for="order-name">
+									Full Name
+									<input id="order-name" name="fullName" type="text" placeholder="Kamal Perera" required />
+								</label>
+								<label for="order-phone">
+									Phone Number
+									<input id="order-phone" name="phone" type="tel" placeholder="077 123 4567" required />
+								</label>
+							</div>
+
+							<div class="form-grid-2">
+								<label for="order-email">
+									Email Address
+									<input id="order-email" name="email" type="email" placeholder="you@example.com" required />
+								</label>
+								<label for="order-fulfillment">
+									Fulfillment Option
+									<select id="order-fulfillment" name="fulfillment">
+										<option value="Pickup">Store Pickup (Colombo)</option>
+										<option value="Delivery">Islandwide Delivery</option>
+									</select>
+								</label>
+							</div>
+
+							<div class="form-grid-2">
+								<label for="order-payment">
+									Payment Method
+									<select id="order-payment" name="paymentMethod">
+										<option value="Cash on Delivery / Pickup">Cash on Delivery / Pickup</option>
+										<option value="Bank Transfer">Bank Transfer</option>
+										<option value="Card on Pickup">Card on Pickup</option>
+									</select>
+								</label>
+								<label for="order-date">
+									Preferred Date
+									<input id="order-date" name="preferredDate" type="date" required />
+								</label>
+							</div>
+
+							<label for="order-address">
+								Delivery Address (or Pickup Note)
+								<textarea
+									id="order-address"
+									name="address"
+									rows="3"
+									placeholder="Enter your delivery address or pickup timing note"
+									required
+								></textarea>
+							</label>
+
+							<button type="submit" class="btn btn-primary" id="place-order-btn">Confirm Order</button>
+							<p id="order-form-message" class="order-status-msg" role="status" aria-live="polite"></p>
+						</form>
+					</div>
+
+					<div class="panel-card orders-history-section">
+						<div class="panel-card-head">
+							<h2>Your Recent Orders</h2>
+						</div>
+						<div id="order-history-list" class="order-history-list"></div>
+					</div>
+				</div>
+
+				<aside class="panel-card summary-card" aria-label="Order summary">
+					<div class="panel-card-head">
+						<h2>Order Summary</h2>
+						<a href="cart.html" class="remove-btn">Edit cart</a>
+					</div>
+
+					<div id="order-summary-items" class="summary-rows"></div>
+
+					<div class="summary-rows" style="margin-bottom: 0;">
+						<div class="summary-row total">
+							<span>Total Amount</span>
+							<span id="order-summary-total">LKR 0</span>
+						</div>
+					</div>
+				</aside>
+			</section>
+		</main>
+
+		<footer>
+			<div class="container footer-inner">
+				<div>
+					<strong style="display:block; color: var(--text); margin-bottom: 4px;">Camping.lk</strong>
+					<span>Items for better camping weekends.</span>
+				</div>
+				<div>© <span id="year"></span> Camping.lk. All rights reserved.</div>
+			</div>
+		</footer>
+
+		<script src="main.js"></script>
+	</body>
+</html>

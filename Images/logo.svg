@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="Camping.lk logo">
+  <defs>
+    <linearGradient id="clk-bg" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9ae38f" />
+      <stop offset="100%" stop-color="#5ec268" />
+    </linearGradient>
+    <linearGradient id="clk-tent" x1="32" y1="22" x2="32" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0d1912" />
+      <stop offset="100%" stop-color="#173021" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="18" fill="url(#clk-bg)" />
+  <!-- Distant mountain silhouette -->
+  <path d="M10 47L23 26L31 37L42 22L54 47H10Z" fill="#09120f" fill-opacity="0.22" />
+  <!-- Crescent moon & camp star -->
+  <path d="M45.5 14.5a5.2 5.2 0 1 0 4.8 7.1 4.2 4.2 0 0 1-4.8-7.1Z" fill="#09120f" />
+  <circle cx="20" cy="18" r="1.8" fill="#09120f" />
+  <!-- Main A-frame tent -->
+  <path d="M32 19L15 48H49L32 19Z" fill="url(#clk-tent)" stroke="#09120f" stroke-width="2" stroke-linejoin="round" />
+  <!-- Tent poles crossing at apex -->
+  <path d="M29 14L35 24M35 14L29 24" stroke="#09120f" stroke-width="2.2" stroke-linecap="round" />
+  <!-- Glowing tent entrance -->
+  <path d="M32 31L24.5 48H39.5L32 31Z" fill="#b1eb9f" />
+  <!-- Center zip & ground line -->
+  <path d="M32 31V48" stroke="#09120f" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M12 48H52" stroke="#09120f" stroke-width="2.4" stroke-linecap="round" />
+</svg>

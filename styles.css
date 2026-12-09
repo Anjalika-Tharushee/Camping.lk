@@ -1940,3 +1940,75 @@ footer {
     flex-direction: column;
   }
 }
+
+
+/* Cart nav badge & toast */
+.nav-cart-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cart-count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #09120f;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.cart-toast {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 1000;
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: var(--panel-strong);
+  border: 1px solid rgba(169, 214, 172, 0.35);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  font-size: 0.92rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cart-toast a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.btn-buy {
+  background: rgba(122, 214, 124, 0.14);
+  border-color: rgba(122, 214, 124, 0.38);
+  color: var(--accent);
+}
+
+.btn-buy:hover {
+  background: rgba(122, 214, 124, 0.24);
+  border-color: var(--accent);
+}
+
+.brand-mark {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  overflow: hidden;
+}
+
+.brand-mark svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.brand:hover .brand-mark {
+  transform: scale(1.06) rotate(-2deg);
+  box-shadow: 0 14px 32px rgba(122, 214, 124, 0.32);
+}
