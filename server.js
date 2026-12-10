@@ -467,6 +467,59 @@ async function serveStaticFile(request, response, pathname) {
 	response.end(request.method === "HEAD" ? undefined : file);
 }
 
+async function handleCustomerRegister(request, response) {
+	if (!isSameOrigin(request)) {
+		sendJson(response, 403, { error: "Request origin was not accepted." });
+		return;
+	}
+
+	const pool = await getReadyDatabasePool();
+	if (!pool) {
+		sendJson(response, 503, {
+			error: "Database is not configured. Set CAMPING_DB_HOST, CAMPING_DB_USER, and CAMPING_DB_NAME in .env.",
+		});
+		return;
+	}
+
+	const body = await readJsonBody(request);
+	const payload = body && typeof body === "object" && !Array.isArray(body) ? body : {};
+	const fullName = typeof payload.name === "string" ? payload.name.trim() : "";
+	const email = typeof payload.email === "string" ? payload.email.trim().toLowerCase() : "";
+	const password = typeof payload.password === "string" ? payload.password : "";
+
+	if (!fullName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 8 || password.length > 1024) {
+		sendJson(response, 400, { error: "Please enter a valid name, email, and a password of at least 8 characters." });
+		return;
+	}
+
+	const nameParts = fullName.split(/\s+/);
+	const firstName = nameParts[0].slice(0, 50);
+	const lastName = nameParts.slice(1).join(" ").slice(0, 50);
+	const salt = crypto.randomBytes(16).toString("hex");
+	const derived = await scrypt(password, salt, 64);
+	const passwordHash = `${salt}:${derived.toString("hex")}`;
+
+	const [existingUsers] = await pool.query("SELECT user_id, password FROM users WHERE email = ? LIMIT 1", [email]);
+	if (existingUsers.length > 0) {
+		if (existingUsers[0].password) {
+			sendJson(response, 409, { error: "An account with this email already exists." });
+			return;
+		}
+		await pool.query(
+			"UPDATE users SET first_name = ?, last_name = ?, password = ? WHERE user_id = ?",
+			[firstName, lastName, passwordHash, existingUsers[0].user_id],
+		);
+		sendJson(response, 201, { registered: true, userId: existingUsers[0].user_id });
+		return;
+	}
+
+	const [result] = await pool.query(
+		"INSERT INTO users (first_name, last_name, email, password) VALUES (?, ?, ?, ?)",
+		[firstName, lastName, email.slice(0, 100), passwordHash],
+	);
+	sendJson(response, 201, { registered: true, userId: result.insertId });
+}
+
 async function handleCreateOrder(request, response) {
 	if (!isSameOrigin(request)) {
 		sendJson(response, 403, { error: "Request origin was not accepted." });
@@ -661,6 +714,11 @@ async function handleRequest(request, response) {
 			ORDER BY p.product_id ASC
 		`);
 		sendJson(response, 200, { products });
+		return;
+	}
+
+	if (pathname === "/api/customers/register" && request.method === "POST") {
+		await handleCustomerRegister(request, response);
 		return;
 	}
 

@@ -114,13 +114,15 @@ if (
 		document.getElementById("member-email").focus();
 	});
 
-	memberRegisterForm.addEventListener("submit", (event) => {
+	memberRegisterForm.addEventListener("submit", async (event) => {
 		event.preventDefault();
 
 		if (!memberRegisterForm.reportValidity()) {
 			return;
 		}
 
+		const name = document.getElementById("member-name").value.trim();
+		const email = document.getElementById("register-email").value.trim().toLowerCase();
 		const password = document.getElementById("register-password").value;
 		const passwordConfirmation = document.getElementById("register-password-confirm").value;
 
@@ -130,6 +132,54 @@ if (
 			return;
 		}
 
+		const submitButton = memberRegisterForm.querySelector('button[type="submit"]');
+		if (submitButton) submitButton.disabled = true;
+		memberRegisterMessage.textContent = "Creating account...";
+
+		// Save locally for static preview fallback.
+		try {
+			const raw = localStorage.getItem("campingLkCustomers");
+			const list = raw ? JSON.parse(raw) : [];
+			const parts = name.split(/\s+/);
+			const nextList = Array.isArray(list) ? list : [];
+			if (!nextList.some((c) => String(c.email || "").toLowerCase() === email)) {
+				nextList.unshift({
+					userId: nextList.length + 1,
+					firstName: parts[0] || name,
+					lastName: parts.slice(1).join(" "),
+					email,
+					phone: "",
+					address: "",
+					createdAt: new Date().toISOString(),
+				});
+				localStorage.setItem("campingLkCustomers", JSON.stringify(nextList));
+			}
+		} catch {
+			// Ignore localStorage errors.
+		}
+
+		if (window.location.protocol !== "file:") {
+			try {
+				const response = await fetch("/api/customers/register", {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({ name, email, password }),
+				});
+				const contentType = response.headers.get("content-type") || "";
+				if (contentType.includes("application/json")) {
+					const result = await response.json();
+					if (!response.ok && response.status !== 503) {
+						memberRegisterMessage.textContent = result.error || "Unable to create account.";
+						if (submitButton) submitButton.disabled = false;
+						return;
+					}
+				}
+			} catch {
+				// Fall back to continuing when server is unavailable.
+			}
+		}
+
+		if (submitButton) submitButton.disabled = false;
 		continueToHome(memberRegisterMessage);
 	});
 }

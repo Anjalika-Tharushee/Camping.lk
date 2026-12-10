@@ -226,12 +226,20 @@ function renderDashboard(data) {
 
 function buildStaticFallbackData() {
 	let localOrders = [];
+	let localCustomers = [];
 	try {
-		const raw = localStorage.getItem("campingLkOrders");
-		const parsed = raw ? JSON.parse(raw) : [];
-		localOrders = Array.isArray(parsed) ? parsed : [];
+		const rawOrders = localStorage.getItem("campingLkOrders");
+		const parsedOrders = rawOrders ? JSON.parse(rawOrders) : [];
+		localOrders = Array.isArray(parsedOrders) ? parsedOrders : [];
 	} catch {
 		localOrders = [];
+	}
+	try {
+		const rawCustomers = localStorage.getItem("campingLkCustomers");
+		const parsedCustomers = rawCustomers ? JSON.parse(rawCustomers) : [];
+		localCustomers = Array.isArray(parsedCustomers) ? parsedCustomers : [];
+	} catch {
+		localCustomers = [];
 	}
 
 	const mappedOrders = localOrders.map((o) => ({
@@ -271,13 +279,13 @@ function buildStaticFallbackData() {
 			paidPaymentCount: 0,
 			paidRevenue: 0,
 			productCount: staticProducts.length,
-			customerCount: mappedOrders.length,
+			customerCount: localCustomers.length,
 		},
 		orders: mappedOrders,
 		rentals: [],
 		payments: [],
 		products: staticProducts,
-		customers: [],
+		customers: localCustomers,
 	};
 }
 
