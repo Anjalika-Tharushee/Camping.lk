@@ -224,6 +224,63 @@ function renderDashboard(data) {
 	);
 }
 
+function buildStaticFallbackData() {
+	let localOrders = [];
+	try {
+		const raw = localStorage.getItem("campingLkOrders");
+		const parsed = raw ? JSON.parse(raw) : [];
+		localOrders = Array.isArray(parsed) ? parsed : [];
+	} catch {
+		localOrders = [];
+	}
+
+	const mappedOrders = localOrders.map((o) => ({
+		orderId: o.orderId || "—",
+		customerName: o.customerName || "Guest",
+		customerEmail: o.email || "",
+		customerPhone: o.phone || "",
+		items: Array.isArray(o.items)
+			? o.items
+					.map((i) => (i.mode === "buy" ? `${i.name} × ${i.qty}` : `${i.name} × ${i.qty} (${i.days || 1}d)`))
+					.join("; ")
+			: "—",
+		totalAmount: o.total || 0,
+		status: o.status || "Pending",
+		orderDate: o.createdAt || new Date().toISOString(),
+	}));
+
+	const staticProducts = [
+		{ productId: 1, productName: "Tents", categoryName: "Shelter", sellingPrice: 5000, rentalPrice: 1000, stock: 15, available: "Yes" },
+		{ productId: 2, productName: "Gas Stoves and BBQ Grills", categoryName: "Cooking", sellingPrice: 3500, rentalPrice: 800, stock: 12, available: "Yes" },
+		{ productId: 3, productName: "Folding Chairs", categoryName: "Comfort", sellingPrice: 7000, rentalPrice: 1000, stock: 20, available: "Yes" },
+		{ productId: 4, productName: "Folding Tables", categoryName: "Comfort", sellingPrice: 7500, rentalPrice: 1000, stock: 10, available: "Yes" },
+		{ productId: 5, productName: "Guitars", categoryName: "Comfort", sellingPrice: 20000, rentalPrice: 1000, stock: 6, available: "Yes" },
+		{ productId: 6, productName: "Backpacks", categoryName: "Easy carry", sellingPrice: 6500, rentalPrice: 800, stock: 18, available: "Yes" },
+		{ productId: 7, productName: "Gas Tanks", categoryName: "Easy carry", sellingPrice: 2000, rentalPrice: 500, stock: 25, available: "Yes" },
+		{ productId: 8, productName: "Cooking Sets", categoryName: "Cooking", sellingPrice: 6500, rentalPrice: 1500, stock: 10, available: "Yes" },
+		{ productId: 9, productName: "Lanterns and Camp Lights", categoryName: "Lighting", sellingPrice: 2000, rentalPrice: 500, stock: 22, available: "Yes" },
+	];
+
+	return {
+		overview: {
+			orderCount: mappedOrders.length,
+			pendingOrderCount: mappedOrders.length,
+			rentalCount: 0,
+			activeRentalCount: 0,
+			paymentCount: 0,
+			paidPaymentCount: 0,
+			paidRevenue: 0,
+			productCount: staticProducts.length,
+			customerCount: mappedOrders.length,
+		},
+		orders: mappedOrders,
+		rentals: [],
+		payments: [],
+		products: staticProducts,
+		customers: [],
+	};
+}
+
 async function loadDashboard() {
 	refreshButton.disabled = true;
 	dashboardState.dataset.state = "loading";
@@ -235,6 +292,16 @@ async function loadDashboard() {
 
 		if (response.status === 401) {
 			window.location.assign("/admin-login.html");
+			return;
+		}
+
+		const contentType = response.headers.get("content-type") || "";
+		if (!contentType.includes("application/json")) {
+			renderDashboard(buildStaticFallbackData());
+			dashboardState.dataset.state = "ready";
+			dashboardTitle.textContent = "Static preview mode";
+			dashboardMessage.textContent =
+				"Node.js backend is not active on this host. Showing local browser orders and catalog items.";
 			return;
 		}
 

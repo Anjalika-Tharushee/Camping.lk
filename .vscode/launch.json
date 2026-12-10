@@ -7,8 +7,8 @@
         {
             "type": "msedge",
             "request": "launch",
-            "name": "Open index.html",
-            "file": "d:\\Camping.lk\\index.html"
+            "name": "Open Camping.lk (localhost:3000)",
+            "url": "http://localhost:3000/"
         }
     ]
 }

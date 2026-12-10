@@ -13,11 +13,20 @@ if (adminLoginForm && adminLoginMessage) {
 		submitButton.disabled = true;
 		adminLoginMessage.textContent = "Signing in...";
 
+		const isLocalHost =
+			window.location.protocol === "file:" ||
+			["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname);
+
 		if (window.location.protocol === "file:") {
-			adminLoginMessage.textContent =
-				"Open this page via the Camping.lk server (http://localhost:3000/admin-login.html), not directly as a file.";
-			submitButton.disabled = false;
-			return;
+			try {
+				await fetch("http://localhost:3000/api/health", { mode: "no-cors" });
+				window.location.assign("http://localhost:3000/admin-login.html");
+				return;
+			} catch {
+				sessionStorage.setItem("campingLkAdminPreview", "true");
+				window.location.assign("admin-dashboard.html");
+				return;
+			}
 		}
 
 		try {
@@ -31,8 +40,17 @@ if (adminLoginForm && adminLoginMessage) {
 			});
 			const contentType = response.headers.get("content-type") || "";
 			if (!contentType.includes("application/json")) {
-				adminLoginMessage.textContent =
-					"Wrong server. Open http://localhost:3000/admin-login.html (do not use Live Server).";
+				if (isLocalHost && window.location.port !== "3000") {
+					try {
+						await fetch("http://localhost:3000/api/health", { mode: "no-cors" });
+						window.location.assign("http://localhost:3000/admin-login.html");
+						return;
+					} catch {
+						// Fall through to static preview mode when Node server isn't running.
+					}
+				}
+				sessionStorage.setItem("campingLkAdminPreview", "true");
+				window.location.assign("admin-dashboard.html");
 				return;
 			}
 			const result = await response.json();
@@ -42,8 +60,14 @@ if (adminLoginForm && adminLoginMessage) {
 				return;
 			}
 
+			sessionStorage.removeItem("campingLkAdminPreview");
 			window.location.assign("/admin-dashboard.html");
 		} catch {
+			if (!isLocalHost) {
+				sessionStorage.setItem("campingLkAdminPreview", "true");
+				window.location.assign("admin-dashboard.html");
+				return;
+			}
 			adminLoginMessage.textContent =
 				"Could not reach the server. Run `npm start` and open http://localhost:3000/admin-login.html.";
 		} finally {
